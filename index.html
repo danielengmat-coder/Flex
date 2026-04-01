@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Tático de Resgate: Flex Motors</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Chosen Palette: Warm Neutrals with Alert Accents (Stone, Red, Emerald) -->
+    <!-- Application Structure Plan: A 'Tactical Briefing' dashboard designed for a Customer Success manager. It uses a top-level tab navigation to move through the phases of the crisis response: Overview, Diagnosis, Action Plan, and Metrics. This structure forces a linear understanding of the problem before jumping to solutions, prioritizing focus. Interactive checklists in the metrics section tie directly to a visual chart to gamify the rescue process for the CS agent. -->
+    <!-- Visualization & Content Choices: 
+         1. Root Cause Analysis -> Bar Chart (Chart.js) comparing past success vs current capacity. Justification: Visually demonstrates that the issue isn't the methodology's potential, but the client's current bandwidth.
+         2. Action Plan -> Interactive Step-by-Step Accordion (HTML/JS). Justification: Breaks down complex rescue instructions into digestible, clickable steps to avoid overwhelming the CS agent.
+         3. Success Metrics -> Interactive Horizontal Bar Chart linked to checkboxes. Justification: Provides immediate visual feedback as rescue tasks are completed. NO SVG/Mermaid used. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        .hidden-section { display: none; }
+        .tab-active { border-bottom-color: #ef4444; color: #ef4444; font-weight: 600; }
+        .tab-inactive { border-bottom-color: transparent; color: #57534e; }
+        .tab-inactive:hover { color: #1c1917; border-bottom-color: #d6d3d1; }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 min-h-screen flex flex-col">
+
+    <header class="bg-stone-900 text-stone-50 p-6 shadow-md">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">Operação de Resgate G30</h1>
+                <p class="text-stone-400 text-sm mt-1">Data da Análise: 01 de Abril de 2026</p>
+            </div>
+            <div class="mt-4 md:mt-0 flex items-center space-x-4">
+                <div class="bg-red-950 border border-red-500 text-red-400 px-4 py-2 rounded-md flex items-center shadow-[0_0_10px_rgba(239,68,68,0.2)]">
+                    <span class="text-xl mr-2">🚨</span>
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wider">Status Crítico</p>
+                        <p class="text-sm">Operação Aceleração
+          
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <nav class="bg-white border-b border-stone-200 sticky top-0 z-10">
+        <div class="max-w-6xl mx-auto px-6">
+            <ul class="flex overflow-x-auto space-x-8" id="nav-tabs">
+                <li><button data-target="visao-geral" class="tab-btn pb-4 pt-5 border-b-2 text-sm uppercase tracking-wide tab-active transition-colors">Visão Geral</button></li>
+                <li><button data-target="diagnostico" class="tab-btn pb-4 pt-5 border-b-2 text-sm uppercase tracking-wide tab-inactive transition-colors">Diagnóstico</button></li>
+                <li><button data-target="plano-acao" class="tab-btn pb-4 pt-5 border-b-2 text-sm uppercase tracking-wide tab-inactive transition-colors">Plano de Ação</button></li>
+                <li><button data-target="metricas" class="tab-btn pb-4 pt-5 border-b-2 text-sm uppercase tracking-wide tab-inactive transition-colors">Métricas de Sucesso</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="flex-grow w-full max-w-6xl mx-auto p-6 md:p-8">
+
+        <section id="visao-geral" class="content-section">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-900 mb-2">Resumo da Conta</h2>
+                <p class="text-stone-600 leading-relaxed">Esta seção apresenta os dados cadastrais básicos e o status atual da conta Flex Motors. A loja solicitou o cancelamento oficial via WhatsApp em 23 de março de 2026, exigindo intervenção imediata da equipe de Customer Success.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <p class="text-sm text-stone-500 uppercase font-semibold mb-1">Cliente</p>
+                        <h3 class="text-2xl font-bold text-stone-900">FLEX MOTORS</h3>
+                        <p class="text-stone-600 mt-2">Cléber (Proprietário)<br>Vinícius (Gerente/FNAI/Mkt)</p>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-stone-100">
+                        <p class="text-xs text-stone-400">Localização: Bauru, SP</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <p class="text-sm text-stone-500 uppercase font-semibold mb-1">Impacto Financeiro</p>
+                        <h3 class="text-3xl font-bold text-stone-900">R$ 1.750<span class="text-lg text-stone-500 font-normal">/mês</span></h3>
+                        <p class="text-stone-600 mt-2">Ticket Médio (MRR) em risco.</p>
+                    </div>
+                     <div class="mt-4 pt-4 border-t border-stone-100">
+                        <p class="text-xs text-red-500 font-semibold">Ação requerida imediatamente.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <p class="text-sm text-stone-500 uppercase font-semibold mb-1">Equipe Responsável</p>
+                        <h3 class="text-xl font-bold text-stone-900">Thais Camilo</h3>
+                        <p class="text-stone-600">Apoio: Beatriz Santos</p>
+                    </div>
+                     <div class="mt-4 pt-4 border-t border-stone-100">
+                        <p class="text-xs text-stone-400">Papel: Customer Success</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-8 bg-stone-100 p-6 rounded-xl border-l-4 border-amber-500">
+                <h4 class="font-bold text-stone-800 mb-2">Aviso Importante para CS</h4>
+                <p class="text-stone-700 text-sm">O erro anterior foi dar uma receita de "Bolo de Casamento" para quem mal tinha tempo de fritar um ovo. Seja hiper-pragmática. Facilite a vida do Vinícius. Não peça para ele assistir aulas neste momento.</p>
+            </div>
+        </section>
+
+        <section id="diagnostico" class="content-section hidden-section">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-900 mb-2">Diagnóstico da Crise</h2>
+                <p class="text-stone-600 leading-relaxed">Nesta seção, detalhamos a causa raiz do pedido de cancelamento. É fundamental entender que o problema não é o método, mas a capacidade operacional do cliente. O gráfico ilustra o potencial já comprovado contrastado com a falta de "braço" atual.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                        <h3 class="text-lg font-bold text-stone-900 mb-2 border-b border-stone-100 pb-2">Causa Raiz</h3>
+                        <p class="text-stone-700">Sobrecarga operacional extrema. O método G30 exigia um volume de postagens e gravação de vídeos que a equipe (basicamente Vinícius) não tem capacidade para executar enquanto acumula vendas e financiamento.</p>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                        <h3 class="text-lg font-bold text-stone-900 mb-2 border-b border-stone-100 pb-2">O Gargalo</h3>
+                        <p class="text-stone-700">Falha na contratação do assistente de marketing. Eles tentaram recrutar entre Dezembro e Janeiro, mas não encontraram o perfil adequado na região de Bauru, travando toda a operação de topo de funil.</p>
+                    </div>
+
+                    <div class="bg-red-50 p-6 rounded-xl border border-red-100 shadow-sm">
+                        <h3 class="text-lg font-bold text-red-900 mb-2 border-b border-red-200 pb-2">Sentimento do Cliente</h3>
+                        <p class="text-red-800">Frustração e culpa. Eles sabem que o Instagram está "abandonado" e sentem vergonha pela falta de tempo de aplicar o que aprenderam. Isso gerou evasão e fuga das reuniões (no-show registrado em 27/02).</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col">
+                    <h3 class="text-lg font-bold text-stone-900 mb-4 text-center">A Oportunidade: Potencial vs. Execução</h3>
+                    <p class="text-sm text-stone-500 mb-6 text-center">O Cléber confia no modelo pois já obteve resultados iniciais. O desafio é ajustar a carga.</p>
+                    
+                    <div class="flex-grow w-full flex items-center justify-center">
+                        <div class="chart-container">
+                            <canvas id="diagnosticoChart"></canvas>
+                        </div>
+                    </div>
+                    <p class="text-xs text-stone-400 mt-4 text-center">Comparativo da meta ideal do método vs capacidade atual da loja.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="plano-acao" class="content-section hidden-section">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-900 mb-2">Plano de Resgate Estratégico</h2>
+                <p class="text-stone-600 leading-relaxed">Esta seção apresenta o roteiro prático para reativar a conta. A abordagem tradicional de "assistir aulas" está suspensa. O foco é gerar **micro-vitórias** e redução drástica de esforço em um período de teste de 30 dias. Clique nos passos para expandir as instruções táticas.</p>
+            </div>
+
+            <div class="space-y-4">
+                <div class="border border-stone-200 rounded-xl bg-white overflow-hidden shadow-sm">
+                    <button class="accordion-btn w-full px-6 py-5 text-left flex justify-between items-center bg-stone-50 hover:bg-stone-100 transition-colors focus:outline-none">
+                        <div class="flex items-center">
+                            <span class="bg-stone-800 text-stone-50 w-8 h-8 rounded-full flex items-center justify-center font-bold mr-4 text-sm">1</span>
+                            <h3 class="text-lg font-bold text-stone-900">Ação Imediata: A "Quebra de Padrão"</h3>
+                        </div>
+                        <span class="text-xl text-stone-400 accordion-icon">&#43;</span>
+                    </button>
+                    <div class="accordion-content hidden px-6 py-5 border-t border-stone-200 bg-white">
+                        <p class="text-stone-700 mb-4 font-semibold text-sm uppercase tracking-wide text-amber-600">Objetivo: Conseguir uma call de 15 min sem tom de cobrança.</p>
+                        <ul class="space-y-3 text-stone-600">
+                            <li class="flex items-start"><span class="mr-2 text-amber-500 font-bold">›</span> <strong>Canal:</strong> Ligação direta para o Cléber (não para o Vinícius, que está sobrecarregado).</li>
+                            <li class="flex items-start"><span class="mr-2 text-amber-500 font-bold">›</span> <strong>Script Sugerido:</strong> <br> <em class="block mt-2 p-4 bg-stone-50 border-l-4 border-stone-300 italic text-stone-700">"Cléber, vi a mensagem do Vinícius sobre o cancelamento. Como CS de vocês, meu papel não é prender vocês num contrato que não está gerando valor. Quero apenas 10 minutinhos em respeito à nossa parceria para fazermos o 'offboarding' e entender onde falhamos. Pode ser hoje às 16h?"</em></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="border border-stone-200 rounded-xl bg-white overflow-hidden shadow-sm">
+                    <button class="accordion-btn w-full px-6 py-5 text-left flex justify-between items-center bg-stone-50 hover:bg-stone-100 transition-colors focus:outline-none">
+                        <div class="flex items-center">
+                            <span class="bg-stone-800 text-stone-50 w-8 h-8 rounded-full flex items-center justify-center font-bold mr-4 text-sm">2</span>
+                            <h3 class="text-lg font-bold text-stone-900">Reunião: "Descompressão e Pivô"</h3>
+                        </div>
+                        <span class="text-xl text-stone-400 accordion-icon">&#43;</span>
+                    </button>
+                    <div class="accordion-content hidden px-6 py-5 border-t border-stone-200 bg-white">
+                        <p class="text-stone-700 mb-4 font-semibold text-sm uppercase tracking-wide text-amber-600">Objetivo: Tirar o peso das costas do cliente e ofertar a solução simplificada.</p>
+                        <ul class="space-y-4 text-stone-600">
+                            <li>
+                                <strong>1. Validação:</strong> Reconheça que é humanamente impossível o Vinícius acumular tráfego, vendas, aprovação de fichas e gravação de 10 vídeos diários. Afirme que a culpa não é deles, mas do desafio de contratação no mercado local.
+                            </li>
+                            <li>
+                                <strong>2. A Virada (Oferta):</strong> <br>
+                                <em class="block mt-2 p-4 bg-stone-50 border-l-4 border-stone-300 italic text-stone-700">"Cléber, se vocês cancelarem, a falta de leads continuará. Desenhei um <strong>Plano de Emergência G30</strong> exclusivo para lojas sem equipe de marketing. Vamos esquecer a trilha de vídeos e os 10 stories diários. Topam testar essa rota simplificada por 30 dias antes de efetivarmos o cancelamento?"</em>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="border border-stone-200 rounded-xl bg-white overflow-hidden shadow-sm border-l-4 border-l-emerald-500">
+                    <button class="accordion-btn w-full px-6 py-5 text-left flex justify-between items-center bg-emerald-50 hover:bg-emerald-100 transition-colors focus:outline-none">
+                        <div class="flex items-center">
+                            <span class="bg-emerald-600 text-stone-50 w-8 h-8 rounded-full flex items-center justify-center font-bold mr-4 text-sm">3</span>
+                            <h3 class="text-lg font-bold text-emerald-900">O "Plano de Emergência" (30 Dias)</h3>
+                        </div>
+                        <span class="text-xl text-emerald-600 accordion-icon">&#43;</span>
+                    </button>
+                    <div class="accordion-content hidden px-6 py-5 border-t border-emerald-100 bg-white">
+                        <p class="text-stone-700 mb-6 bg-amber-50 p-3 rounded text-sm"><strong>Atenção:</strong> Aplique APENAS estas 3 ações. Proibido indicar plataforma ou aulas longas agora.</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="border border-stone-200 p-4 rounded-lg bg-stone-50">
+                                <h4 class="font-bold text-stone-900 mb-2">1. Foco em Conversão (Ads)</h4>
+                                <p class="text-sm text-stone-600">Corte conteúdos de "alto valor". Meta: Gravar apenas <strong>2 vídeos por semana</strong> no formato "Chamada Específica" (direto para WhatsApp).</p>
+                            </div>
+                            <div class="border border-stone-200 p-4 rounded-lg bg-stone-50">
+                                <h4 class="font-bold text-stone-900 mb-2">2. Terceirização Inteligente</h4>
+                                <p class="text-sm text-stone-600">Agende call de 20 min com Vinícius focado única e exclusivamente em ensinar a usar a <strong>IA Gideão</strong> para criar roteiros/legendas em 5 min.</p>
+                            </div>
+                            <div class="border border-stone-200 p-4 rounded-lg bg-stone-50">
+                                <h4 class="font-bold text-stone-900 mb-2">3. Venda Direta (Reativação)</h4>
+                                <p class="text-sm text-stone-600">Sem leads novos? Crie campanha rápida via WhatsApp (Zenvia/Carchat) ofertando avaliação com bônus (ex: tanque cheio) para a base antiga.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 pt-6 border-t border-stone-100 text-sm text-stone-500 italic">
+                            Dica Prática CS: Escreva você mesma o 1º roteiro usando IA e mande no Zap: "Vini, aponta pro carro e lê isso aqui. Me manda que ajudo a subir no tráfego."
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="metricas" class="content-section hidden-section">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-stone-900 mb-2">Métricas de Retenção</h2>
+                <p class="text-stone-600 leading-relaxed">Acompanhe aqui os indicadores que definirão o sucesso deste plano de resgate e a permanência do cliente na base após os 30 dias de teste. Utilize os checkboxes para marcar a conclusão de cada meta. O gráfico se atualizará automaticamente, fornecendo feedback visual do progresso da operação.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                    <h3 class="text-lg font-bold text-stone-900 mb-4 border-b border-stone-100 pb-2">Checklist de Sucesso (30 Dias)</h3>
+                    
+                    <div class="space-y-4">
+                        <label class="flex items-start p-3 rounded hover:bg-stone-50 cursor-pointer border border-transparent hover:border-stone-200 transition-colors">
+                            <input type="checkbox" class="metric-checkbox w-5 h-5 mt-0.5 text-emerald-600 rounded border-stone-300 focus:ring-emerald-500" data-index="0">
+                            <span class="ml-3">
+                                <strong class="text-stone-800 block">1 Reunião realizada com o CS</strong>
+                                <span class="text-sm text-stone-500">Quebra do isolamento e do no-show.</span>
+                            </span>
+                        </label>
+
+                        <label class="flex items-start p-3 rounded hover:bg-stone-50 cursor-pointer border border-transparent hover:border-stone-200 transition-colors">
+                            <input type="checkbox" class="metric-checkbox w-5 h-5 mt-0.5 text-emerald-600 rounded border-stone-300 focus:ring-emerald-500" data-index="1">
+                            <span class="ml-3">
+                                <strong class="text-stone-800 block">2 Criativos focados em venda direta</strong>
+                                <span class="text-sm text-stone-500">Rodando ativamente no Meta Ads.</span>
+                            </span>
+                        </label>
+
+                        <label class="flex items-start p-3 rounded hover:bg-stone-50 cursor-pointer border border-transparent hover:border-stone-200 transition-colors">
+                            <input type="checkbox" class="metric-checkbox w-5 h-5 mt-0.5 text-emerald-600 rounded border-stone-300 focus:ring-emerald-500" data-index="2">
+                            <span class="ml-3">
+                                <strong class="text-stone-800 block">Aumento de 20% no fluxo do WhatsApp</strong>
+                                <span class="text-sm text-stone-500">Resultado das ações de base e criativos.</span>
+                            </span>
+                        </label>
+
+                        <label class="flex items-start p-3 rounded hover:bg-stone-50 cursor-pointer border border-transparent hover:border-stone-200 transition-colors">
+                            <input type="checkbox" class="metric-checkbox w-5 h-5 mt-0.5 text-emerald-600 rounded border-stone-300 focus:ring-emerald-500" data-index="3">
+                            <span class="ml-3">
+                                <strong class="text-stone-800 block">0 (Zero) pedidos para "assistir aulas"</strong>
+                                <span class="text-sm text-stone-500">CS cumpriu a diretriz de não cobrar estudos.</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-stone-200 shadow-sm">
+                    <h3 class="text-lg font-bold text-stone-900 mb-4 text-center">Progresso do Resgate</h3>
+                    <div class="chart-container">
+                        <canvas id="metricasChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm font-semibold mt-4 text-stone-600" id="progress-text">Status: Iniciando Operação (0/4)</p>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // --- Navigation Logic ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabs = document.querySelectorAll('.tab-btn');
+            const sections = document.querySelectorAll('.content-section');
+
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    // Update tab styling
+                    tabs.forEach(t => {
+                        t.classList.remove('tab-active');
+                        t.classList.add('tab-inactive');
+                    });
+                    tab.classList.remove('tab-inactive');
+                    tab.classList.add('tab-active');
+
+                    // Show corresponding section
+                    const targetId = tab.getAttribute('data-target');
+                    sections.forEach(section => {
+                        if (section.id === targetId) {
+                            section.classList.remove('hidden-section');
+                        } else {
+                            section.classList.add('hidden-section');
+                        }
+                    });
+                });
+            });
+
+            // --- Accordion Logic ---
+            const accordions = document.querySelectorAll('.accordion-btn');
+            accordions.forEach(acc => {
+                acc.addEventListener('click', function() {
+                    const content = this.nextElementSibling;
+                    const icon = this.querySelector('.accordion-icon');
+                    
+                    if (content.classList.contains('hidden')) {
+                        content.classList.remove('hidden');
+                        icon.innerHTML = '&#8722;'; // Minus sign
+                    } else {
+                        content.classList.add('hidden');
+                        icon.innerHTML = '&#43;'; // Plus sign
+                    }
+                });
+            });
+
+            // --- Chart.js Implementations ---
+            Chart.defaults.font.family = "'Inter', sans-serif";
+            Chart.defaults.color = '#78716c';
+
+            // Chart 1: Diagnóstico (Bar Chart comparing Past Success vs Method Requirement)
+            const ctxDiag = document.getElementById('diagnosticoChart').getContext('2d');
+            new Chart(ctxDiag, {
+                type: 'bar',
+                data: {
+                    labels: ['Potencial Provado (Nov)', 'Exigência do Método (Padrão)', 'Capacidade Atual da Loja'],
+                    datasets: [{
+                        label: 'Volume Estimado de Esforço/Resultado',
+                        data: [8, 10, 2], // Representational data
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.6)', // Emerald (Success)
+                            'rgba(239, 68, 68, 0.6)',  // Red (Too high requirement)
+                            'rgba(245, 158, 11, 0.6)'  // Amber (Current low capacity)
+                        ],
+                        borderColor: [
+                            'rgb(16, 185, 129)',
+                            'rgb(239, 68, 68)',
+                            'rgb(245, 158, 11)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let labels = [
+                                        "10 Carros Vendidos com R$1.5k",
+                                        "10 Vídeos/Dia + Trilhas de Aula",
+                                        "Apenas 1 pessoa sobrecarregada"
+                                    ];
+                                    return labels[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: { display: false, beginAtZero: true },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                callback: function(value) {
+                                    let label = this.getLabelForValue(value);
+                                    if (label.length > 16) {
+                                        return label.match(/.{1,16}(\s|$)/g);
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Metrics Progress (Horizontal Bar Chart)
+            const ctxMetrics = document.getElementById('metricasChart').getContext('2d');
+            const metricsData = [0, 0, 0, 0];
+            const metricLabels = [
+                'Reunião Executada',
+                'Criativos Rodando',
+                'Fluxo WPP (+20%)',
+                'Cobrança Zero de Aulas'
+            ];
+
+            const metricsChart = new Chart(ctxMetrics, {
+                type: 'bar',
+                data: {
+                    labels: metricLabels,
+                    datasets: [{
+                        label: 'Status',
+                        data: metricsData,
+                        backgroundColor: 'rgba(214, 211, 209, 0.5)', // Stone-300
+                        borderColor: 'rgb(168, 162, 158)', // Stone-400
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y', // Make it horizontal
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { 
+                            min: 0, 
+                            max: 1, 
+                            ticks: { display: false },
+                            grid: { display: false }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { font: { weight: 'bold' } }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.raw === 1 ? 'Concluído' : 'Pendente';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Metrics Logic: Link checkboxes to chart
+            const checkboxes = document.querySelectorAll('.metric-checkbox');
+            const progressText = document.getElementById('progress-text');
+
+            checkboxes.forEach(cb => {
+                cb.addEventListener('change', (e) => {
+                    const index = parseInt(e.target.getAttribute('data-index'));
+                    const isChecked = e.target.checked;
+                    
+                    // Update chart data
+                    metricsChart.data.datasets[0].data[index] = isChecked ? 1 : 0;
+                    
+                    // Update color based on status
+                    const currentColors = metricsChart.data.datasets[0].backgroundColor || [];
+                    const currentBorders = metricsChart.data.datasets[0].borderColor || [];
+                    
+                    // Ensure arrays are initialized
+                    if(!Array.isArray(currentColors)) {
+                        metricsChart.data.datasets[0].backgroundColor = Array(4).fill('rgba(214, 211, 209, 0.5)');
+                        metricsChart.data.datasets[0].borderColor = Array(4).fill('rgb(168, 162, 158)');
+                    }
+
+                    if (isChecked) {
+                        metricsChart.data.datasets[0].backgroundColor[index] = 'rgba(16, 185, 129, 0.8)'; // Emerald
+                        metricsChart.data.datasets[0].borderColor[index] = 'rgb(5, 150, 105)';
+                    } else {
+                        metricsChart.data.datasets[0].backgroundColor[index] = 'rgba(214, 211, 209, 0.5)';
+                        metricsChart.data.datasets[0].borderColor[index] = 'rgb(168, 162, 158)';
+                    }
+                    
+                    metricsChart.update();
+
+                    // Update text
+                    const completed = Array.from(checkboxes).filter(c => c.checked).length;
+                    progressText.innerText = `Status: ${completed}/4 Concluídos`;
+                    if(completed === 4) {
+                        progressText.innerHTML = `Status: <span class="text-emerald-600">4/4 - Conta Salva com Sucesso!</span>`;
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
